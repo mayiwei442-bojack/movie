@@ -7,7 +7,7 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark;--lime:#c3fa71;--tile:clamp(68px,9.6vh,102px);--label:112px}
 body{margin:0;background:#111214;color:#f6f6f7;font:15px Arial,"PingFang SC","Microsoft YaHei",sans-serif}
-main{width:min(1096px,92%);margin:clamp(32px,9vh,110px) auto 60px}
+main{--panel:clamp(350px,30vw,480px);--pad:clamp(16px,2.4vw,46px);--tile:clamp(60px,8vh,86px);--label:66px}
 button,input,select{font:inherit;color:inherit;border:0;border-radius:9px}
 button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:transparent;padding:0;height:42px;transition:background .15s,color .15s}
 button:hover{background:#ffffff10;color:white}
@@ -56,61 +56,104 @@ input[type=color]{width:46px;flex:none;padding:4px;cursor:pointer}
 #delete{color:#ff9393;margin-right:auto;padding:0 6px}
 #preview{width:100%;max-height:32vh;object-fit:contain}
 [hidden]{display:none!important}
-@media(max-width:650px){
-:root{--label:68px;--tile:58px}
-main{margin-top:24px;width:94%}
-header{flex-wrap:wrap;gap:12px;margin-bottom:14px}
-nav,.tools{width:100%}nav button{flex:1}
-#download{margin-left:auto;height:40px;padding:0 15px}
-.row{grid-template-columns:var(--label) minmax(0,1fr) 36px}
-.items{gap:6px;padding:12px 9px}
-.controls{padding-right:4px;gap:0}.controls button{width:32px}
-#board{border-radius:11px}
-}
-
-#library{width:auto;padding:0 12px;background:#282a2e;color:white;margin-left:8px}
-#library[aria-expanded=true]{color:var(--lime)}
-#shelf{background:#202125;border-radius:14px;padding:14px;margin-bottom:16px}
-#query{background:#303136;padding:0 12px;height:36px;flex:1;max-width:340px;min-width:0}
-#shelf button{height:36px;width:36px}
-#count{margin-left:auto;font-size:13px;color:#bcbec6}
-#results{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:12px;margin-top:12px}
-#results .film{display:block;touch-action:none;cursor:grab;user-select:none;width:100%;height:auto;overflow:hidden}
-.film img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:7px;pointer-events:none}
-.film span{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-size:13px;margin:6px 0 3px}
-.film:hover{color:var(--lime)}
+#shelf{height:100dvh;overflow-y:auto;padding:0 var(--pad) 36px;margin-right:var(--panel);scrollbar-width:thin;scrollbar-color:#424349 transparent}
+#toolbar{position:sticky;top:0;background:#111214;z-index:1;display:flex;align-items:center;gap:10px;padding:24px 0 22px}
+#source,.search{height:44px;background:#232428;border:1px solid #34353b;border-radius:11px}
+#source{flex:none;width:auto;padding:0 12px}
+.search{display:flex;align-items:center;gap:9px;padding:0 13px;flex:1;min-width:0;max-width:490px;color:#aaaeb7}
+.search:focus-within{border-color:var(--lime)}
+.search svg{flex:none}
+#query{flex:1;background:none;padding:0;width:100%;outline:none;color:white}
+#query::placeholder{color:#999ba3}
+#hide{width:36px;height:38px;color:#c5c7ce;background:#232428}
+#hide:hover{background:#393a40;color:white}
+#notice{color:#c8c9cf;text-align:center;padding:18px 0}
+#retry{display:block;margin:auto;padding:0 16px;background:#292a30}
+#results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:22px 16px}
+.film{display:block;cursor:grab;user-select:none;width:100%;height:auto;overflow:hidden;text-align:left;border-radius:0;touch-action:pan-y}
+.film:hover{background:transparent;color:var(--lime)}
+.film img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;pointer-events:none;background:#232428}
+.film:hover img{outline:2px solid var(--lime);outline-offset:-2px}
+.film span{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-size:15px;margin:10px 1px 1px}
+.film.ghost{width:72px!important;height:108px!important;transform:translate(-50%,-50%) rotate(-4deg)}
+.film.ghost span{display:none}
 .tile.poster{width:calc(var(--tile)*.69)}
 .tile.poster img{object-fit:contain}
-@media(max-width:800px){
-#results{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-#library{margin:0;padding:0 8px;font-size:13px}
-#library svg,.tools i{display:none}
-.tools button{width:32px}
-#download{padding:0 9px;margin-left:auto;font-size:13px}
-#shelf{padding:9px}
-#shelf .line{gap:4px}
-.film span{font-size:11px}
+#credits{font-size:12px;color:#bcbec6;margin-top:12px;line-height:1.5}
+#credits a{color:inherit}
+#credits img{width:65px;vertical-align:middle;margin-right:8px}
+#drawer{position:fixed;right:0;top:0;height:100dvh;width:var(--panel);background:#191a1e;border-left:1px solid #303136;display:flex;flex-direction:column;z-index:3;transition:transform .22s ease}
+#drawer[inert]{transform:translateX(100%)}
+main:not(.open) #shelf{margin-right:0}
+#show{margin-left:auto;height:44px;padding:0 15px;flex:none}
+.open #show,#shade{display:none}
+header{padding:24px 18px 16px;margin:0;touch-action:pan-y}
+header strong{display:flex;align-items:center;gap:10px;font-size:20px}
+header strong svg{color:var(--lime);width:23px;height:23px}
+nav{margin:0 18px;background:#292a30}
+nav button{flex:1;width:auto;height:34px;font-size:14px}
+#rows{overflow-y:auto;flex:1;padding:18px;scrollbar-width:thin;scrollbar-color:#424349 transparent;overscroll-behavior:contain}
+#board{border-radius:11px;gap:2px}
+.row{grid-template-columns:var(--label) minmax(0,1fr) 34px;background:#27282d}
+.items{gap:5px;padding:10px 8px}
+.controls{padding-right:3px;gap:0}
+.controls button{width:30px;height:30px}
+.plus{width:calc(var(--tile)*.69);border-radius:7px}
+.plus svg{width:21px}
+#append{height:44px;margin-top:12px}
+.tools{padding:14px 18px;border-top:1px solid #303136}
+.tools i{margin:0 3px}
+#download{height:42px;margin-left:auto;padding:0 16px}
+@media(max-width:900px){
+ main{--panel:min(92vw,400px);--pad:16px}
+ #shelf{margin-right:0;touch-action:pan-y pinch-zoom}
+ .open #shade{display:block;position:fixed;inset:0;z-index:2;background:#0008;touch-action:none}
 }
-@media(min-width:651px) and (max-width:800px){nav button{width:76px}}
+@media(max-width:650px){
+ main{--tile:60px;--label:58px;--pad:12px}
+ #toolbar{gap:8px;padding:14px 0}
+ #source,#show{padding:0 9px;height:39px;font-size:14px}
+ .search{height:39px;padding:0 8px;gap:6px}
+ #query{font-size:16px}
+ #show{order:4}
+ #results{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 9px}
+ .film span{font-size:13px;margin-top:7px}
+ .film img{border-radius:7px}
+ .tools,header,#rows{padding:12px}
+ nav{margin:0 12px}
+ .tools button{width:32px}
+ #download{padding:0 10px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){#drawer{transition:none}}
 </style>
 <main>
-<header>
+<section id="shelf" aria-label="电影海报">
+<div id="toolbar">
+<select id="source" aria-label="海报来源"><option value="local">本地</option><option value="tmdb">TMDB</option></select>
+<label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" placeholder="搜索电影" aria-label="搜索电影"></label>
+<button id="show" class="primary" data-icon="rank" aria-controls="drawer">排行榜</button>
+</div>
+<div id="results"></div>
+<div id="notice" role="status" hidden></div>
+<button id="retry" hidden>重试</button>
+<div id="credits" hidden><a href="https://www.themoviedb.org" target="_blank" rel="noopener"><img src="tmdb.svg" alt="TMDB"></a> This product uses the TMDB API but is not endorsed or certified by TMDB.</div>
+</section>
+<div id="shade"></div>
+<aside id="drawer" aria-label="排行榜编辑" inert>
+<header><strong data-icon="rank">排行榜</strong><button id="hide" title="收起排行榜" data-icon="fold"></button></header>
 <nav aria-label="模板"><button>字母型</button><button>夯拉型</button><button>T度型</button></nav>
+<div id="rows">
+<section id="board" aria-label="排行榜"></section>
+<button id="append" data-icon="plus">添加行</button>
+</div>
 <div class="tools">
 <button id="undo" title="撤销" data-icon="undo"></button>
 <button id="redo" title="重做" data-icon="redo"></button>
 <i></i>
 <button id="reset" title="重置当前模板" data-icon="reset"></button>
-<button id="library" data-icon="image" aria-expanded="false">电影海报</button>
 <button id="download" class="primary" data-icon="download">导出图片</button>
 </div>
-</header>
-<section id="shelf" hidden>
-<div class="line"><input type="search" id="query" placeholder="搜索电影" aria-label="搜索电影"><span id="count"></span><button id="prev" title="上一页">❮</button><button id="next" title="下一页">❯</button><button id="hide" data-icon="close" title="收起"></button></div>
-<div id="results"></div>
-</section>
-<section id="board" aria-label="排行榜"></section>
-<button id="append" data-icon="plus">添加行</button>
+</aside>
 </main>
 <dialog id="editor">
 <form>
@@ -128,6 +171,8 @@ nav,.tools{width:100%}nav button{flex:1}
 <script>
 const $=s=>document.querySelector(s), board=$('#board'), tabs=[...document.querySelectorAll('nav button')]
 const paths={
+ rank:'M3 20v-9h6v9m0 0V4h6v16m0 0v-6h6v6H3',
+ fold:'M4 4h16v16H4zM14 4v16M8 9l3 3-3 3',
  undo:'M9 5 3 11l6 6M3 11h11q7 0 7 8',
  redo:'M15 5l6 6-6 6m6-6H10q-7 0-7 8',
  reset:'M3 4v6h6M3.5 10A9 9 0 1 1 4 16',
@@ -175,7 +220,41 @@ function layout(){
  document.querySelectorAll('.label').forEach(b=>fit(b,Math.min(34,Math.floor((b.clientWidth-16)/Array.from(b.textContent).length))))
  document.querySelectorAll('.tile:not(:has(img))').forEach(b=>fit(b,20))
 }
-window.onresize=()=>{layout();if(!$('#shelf').hidden)searchMovies()}
+const narrow=matchMedia('(max-width:900px)')
+function setDrawer(open){
+ $('main').classList.toggle('open',open)
+ $('#drawer').inert=!open
+ $('#shelf').inert=open&&narrow.matches
+ $('#show').setAttribute('aria-expanded',String(open))
+}
+narrow.onchange=()=>setDrawer(!narrow.matches)
+$('#show').onclick=()=>{setDrawer(true);$('#hide').focus()}
+$('#hide').onclick=$('#shade').onclick=()=>{setDrawer(false);$('#show').focus()}
+let swipe
+document.addEventListener('touchstart',e=>{
+ swipe=null
+ if(!narrow.matches || e.touches.length!==1 || $('dialog[open]'))return
+ const {clientX:x,clientY:y}=e.touches[0]
+ const opening=$('#drawer').inert
+ const film=e.target.closest('.film')
+ if(opening ? film||x>innerWidth-36 : e.target.closest('header,#shade'))swipe={x,y,opening,film}
+},{passive:true})
+document.addEventListener('touchend',e=>{
+ if(!swipe)return
+ const {x,y,opening,film}=swipe
+ swipe=null
+ const dx=e.changedTouches[0].clientX-x
+ const dy=e.changedTouches[0].clientY-y
+ if(film && e.cancelable && Math.hypot(dx,dy)<8){
+  e.preventDefault()
+  film.click()
+ }else if((!opening||x>innerWidth-36) && Math.abs(dx)>Math.abs(dy)*1.5 && (opening?-dx:dx)>55){
+  if(e.cancelable)e.preventDefault()
+  setDrawer(opening)
+ }
+},{passive:false})
+document.addEventListener('touchcancel',()=>{swipe=null})
+window.onresize=layout
 function render(){
  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===active))
  $('#undo').disabled=!state.past.length
@@ -286,31 +365,83 @@ board.ondrop=e=>{
  const el=e.target.closest('.row')
  if(el)addImages(state.rows[el.dataset.index],[...e.dataTransfer.files])
 }
-let page=0
 const shelf=$('#shelf'),query=$('#query'),results=$('#results')
-function toggleLibrary(){
- shelf.hidden=!shelf.hidden
- $('#library').setAttribute('aria-expanded',!shelf.hidden)
- if(!shelf.hidden){searchMovies();query.focus()}
+const notice=$('#notice'),retry=$('#retry'),source=$('#source')
+let searchTimer,feed
+function resetSearch(){
+ clearTimeout(searchTimer)
+ feed?.request?.abort()
+ feed=null
+ results.replaceChildren()
+ shelf.scrollTop=0
+ notice.hidden=retry.hidden=true
 }
-$('#library').onclick=$('#hide').onclick=toggleLibrary
-$('#prev').onclick=()=>{page--;searchMovies()}
-$('#next').onclick=()=>{page++;searchMovies()}
-query.oninput=()=>{page=0;searchMovies()}
+query.oninput=()=>{
+ resetSearch()
+ if(source.value==='tmdb')searchTimer=setTimeout(searchMovies,300)
+ else searchMovies()
+}
+source.onchange=searchMovies
+function statusMessage(text){
+ notice.textContent=text
+ notice.hidden=!text
+}
 function searchMovies(){
+ resetSearch()
+ $('#credits').hidden=source.value!=='tmdb'
+ if(source.value==='tmdb'){
+  feed={query:query.value.trim(),next:1,ids:new Set()}
+  loadMore()
+  return
+ }
  const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'')
  const key=normalize(query.value)
- const matches=(window.movies||[]).filter(movie=>normalize(movie.name).includes(key))
- const limit=innerWidth<=800?5:10
- const pages=Math.ceil(matches.length/limit)
- page=Math.max(0,Math.min(page,pages-1))
- $('#count').textContent=pages?(page+1)+' / '+pages:window.movies?'未找到电影':'海报库加载失败'
- $('#prev').disabled=!page
- $('#next').disabled=page>=pages-1
- results.replaceChildren()
- for(const movie of matches.slice(page*limit,(page+1)*limit)){
+ const matches=(window.movies||[]).filter(movie=>
+  [movie.name,movie.alias].some(title=>title && normalize(title+(movie.year||'')).includes(key)))
+ appendMovies(matches)
+ if(!matches.length)statusMessage('未找到电影')
+}
+function checkScroll(){
+ if(feed?.next && retry.hidden && shelf.scrollHeight-shelf.scrollTop-shelf.clientHeight<500)loadMore()
+}
+shelf.addEventListener('scroll',checkScroll,{passive:true})
+new ResizeObserver(checkScroll).observe(shelf)
+retry.onclick=loadMore
+async function loadMore(){
+ const current=feed
+ if(!current?.next || current.request)return
+ current.request=new AbortController()
+ retry.hidden=true
+ statusMessage('加载中…')
+ try{
+  if(location.protocol==='file:')throw new Error('请通过本地服务打开网页')
+  const params=new URLSearchParams({query:current.query,page:current.next})
+  const response=await fetch('/api/movies?'+params,{signal:current.request.signal})
+  const data=await response.json()
+  if(current!==feed)return
+  if(!response.ok)throw new Error(data.error||'搜索失败')
+  const fresh=data.results.filter(movie=>{
+   if(current.ids.has(movie.id))return false
+   current.ids.add(movie.id)
+   return true
+  })
+  appendMovies(fresh)
+  current.next=current.next<data.total_pages?current.next+1:0
+  statusMessage(!current.next&&!results.childElementCount?'未找到电影':'')
+  requestAnimationFrame(checkScroll)
+ }catch(error){
+  if(current!==feed)return
+  statusMessage(error.message||'搜索失败')
+  retry.hidden=false
+ }finally{
+  current.request=null
+ }
+}
+function appendMovies(matches){
+ for(const movie of matches){
  const btn=document.createElement('button'),img=new Image(),caption=document.createElement('span')
  btn.className='film'
+ img.loading='lazy'
  img.src=movie.src
  img.alt=''
  btn.title=caption.textContent=movie.name
@@ -318,7 +449,7 @@ function searchMovies(){
  btn.onclick=()=>{
  const select=document.createElement('dialog')
  const heading=document.createElement('h2')
- heading.textContent=movie.name
+ heading.textContent=btn.title
  select.append(heading)
  state.rows.forEach(row=>{
  const choice=document.createElement('button')
@@ -342,7 +473,7 @@ function searchMovies(){
 }
 function bindDrag(handle,i,j,movie){
  handle.onpointerdown=e=>{
- if(e.button!==0)return
+ if(e.button!==0 || (movie && e.pointerType==='touch' && narrow.matches))return
  const isRow=j===undefined,source=isRow?handle.closest('.row'):handle
  const box=source.getBoundingClientRect()
  let ghost,dest,before
@@ -358,15 +489,18 @@ function bindDrag(handle,i,j,movie){
  document.body.append(ghost)
  source.classList.add('dragging')
  }
- ghost.style.left=box.left+p.clientX-e.clientX+'px'
- ghost.style.top=box.top+p.clientY-e.clientY+'px'
+ if(movie && p.clientX>innerWidth-65)setDrawer(true)
+ ghost.style.left=(movie?p.clientX:box.left+p.clientX-e.clientX)+'px'
+ ghost.style.top=(movie?p.clientY:box.top+p.clientY-e.clientY)+'px'
  clear()
  const hit=document.elementFromPoint(p.clientX,p.clientY)
  dest=hit?.closest('#board .row')
  before=isRow?null:hit?.closest('.tile')
  dest?.classList.add('over')
  if(before)before.classList.add('before')
- if(p.clientY<40||p.clientY>innerHeight-40)window.scrollBy(0,p.clientY<40?-18:18)
+ const area=$('#rows').getBoundingClientRect()
+ if(p.clientX>area.left && (p.clientY<area.top+30||p.clientY>area.bottom-30))
+  $('#rows').scrollBy(0,p.clientY<area.top+30?-16:16)
  }
  handle.onpointerup=handle.onpointercancel=p=>{
  handle.onpointermove=handle.onpointerup=handle.onpointercancel=null
@@ -392,7 +526,9 @@ function bindDrag(handle,i,j,movie){
  }
 }
 document.onkeydown=e=>{
- if(dialog.open||!(e.ctrlKey||e.metaKey))return
+ if($('dialog[open]'))return
+ if(e.key==='Escape'&&!$('#drawer').inert){$('#hide').click();return}
+ if(e.target===query||!(e.ctrlKey||e.metaKey))return
  const key=e.key.toLowerCase()
  if(key==='z'||key==='y'){e.preventDefault();$(key==='y'||e.shiftKey?'#redo':'#undo').click()}
 }
@@ -448,6 +584,8 @@ $('#download').onclick=async function(){
  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
  }catch{alert('导出失败，请重试')}finally{this.disabled=false}
 }
+setDrawer(!narrow.matches)
 render()
+searchMovies()
 </script>
 </html>
